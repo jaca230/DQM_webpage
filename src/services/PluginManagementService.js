@@ -98,6 +98,7 @@ export default class PluginManagementService {
             loaded: result.success,
             loadMethod: result.success ? result.method : plugin.loadMethod,
             newFigures: result.success ? result.newNames : [],
+            newTabs: result.success ? result.newResources?.tabs || [] : [],
             lastError: result.success ? null : result.error,
           };
         }
@@ -106,7 +107,7 @@ export default class PluginManagementService {
 
       results.forEach(result => {
         if (result.success) {
-          console.log(`Loaded plugin: ${result.pluginInfo.name} (${result.newNames.length} figures)`);
+          console.log(`Loaded plugin: ${result.pluginInfo.name} (${result.newNames.length} figures, ${result.newResources?.tabs?.length || 0} tab types)`);
         } else {
           console.warn(`Failed to load plugin: ${result.pluginInfo.name} - ${result.error}`);
         }
@@ -170,10 +171,11 @@ export default class PluginManagementService {
             loaded: true,
             loadMethod: result.method,
             newFigures: result.newNames,
+            newTabs: result.newResources?.tabs || [],
             lastError: null,
           };
 
-          console.log(`Loaded plugin: ${newPlugin.name} via ${result.method} (${result.newNames.length} figures)`);
+          console.log(`Loaded plugin: ${newPlugin.name} via ${result.method} (${result.newNames.length} figures, ${result.newResources?.tabs?.length || 0} tab types)`);
 
           this.plugins.push(newPlugin);
           this.storageManager.savePlugins(this.plugins);
@@ -230,7 +232,7 @@ export default class PluginManagementService {
         ['ES', 'eval', 'script']
       );
 
-      console.log(`Manually loaded plugin: ${plugin.name} via ${result.method} (${result.newNames.length} figures)`);
+      console.log(`Manually loaded plugin: ${plugin.name} via ${result.method} (${result.newNames.length} figures, ${result.newResources?.tabs?.length || 0} tab types)`);
 
       this.plugins = this.plugins.map(p =>
         p.id === pluginId
@@ -239,6 +241,7 @@ export default class PluginManagementService {
               loaded: true,
               loadMethod: result.method,
               newFigures: result.newNames,
+              newTabs: result.newResources?.tabs || [],
               lastError: null,
             }
           : p

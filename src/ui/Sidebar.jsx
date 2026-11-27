@@ -91,12 +91,14 @@ export default class Sidebar extends React.Component {
       resetLayout: () => this.props.onResetLayout?.(),
       exportTab: () => this.props.onExportTab?.(),
       importTab: () => this.props.onImportTab?.(data.jsonString),
+      setTabGroup: () => this.props.onTabGroupChange?.(data.tabId, data.group),
     };
     handlers[operation]?.();
   };
 
-  handleApplicationSettings = ({ syncMode }) => {
+  handleApplicationSettings = ({ syncMode, showTabSearch }) => {
     this.props.onSyncModeChange?.(syncMode);
+    this.props.onTabSearchChange?.(showTabSearch);
     this.setModal(null);
   };
 
@@ -116,6 +118,7 @@ export default class Sidebar extends React.Component {
   figureOptions() {
     const options = this.props.figureTypes.map(([name, FigureClass]) => ({
       value: name,
+      group: FigureClass.group?.trim() || 'General',
       label: FigureClass.displayName || FigureClass.name || name,
     }));
     const labels = options.map(({ label }) => label);
@@ -144,6 +147,9 @@ export default class Sidebar extends React.Component {
       && zoomInput !== ''
       && Number.isFinite(Number(zoomInput));
     const options = this.figureOptions();
+    const groupedOptions = [...new Set(options.map(option => option.group))].map(group => ({
+      label: group, options: options.filter(option => option.group === group),
+    }));
 
     return (
       <aside
@@ -164,12 +170,24 @@ export default class Sidebar extends React.Component {
 
         {!isCollapsed && (
           <div className="sidebar-content">
+            {this.props.showTabSearch !== false && <section className="sidebar-section">
+              <h3>Tabs</h3>
+              <Select
+                inputId="tab-search" aria-label="Select a tab"
+                placeholder="Select a tab…"
+                value={tabs.find(tab => tab.id === activeTabId) ? { value: activeTabId, label: tabs.find(tab => tab.id === activeTabId).name } : null}
+                options={[...new Set(tabs.map(tab => tab.group || 'Views'))].map(group => ({
+                  label: group, options: tabs.filter(tab => (tab.group || 'Views') === group).map(tab => ({ value: tab.id, label: tab.name }))
+                }))}
+                onChange={option => option && this.props.onSelectTab?.(option.value)}
+              />
+            </section>}
             <section className="sidebar-section">
               <h3>Figures</h3>
               <Select
                 value={options.find(({ value }) => value === selectedFigureType) || null}
                 onChange={(option) => this.setState({ selectedFigureType: option?.value || '' })}
-                options={options}
+                options={groupedOptions}
                 placeholder="Select figure…"
                 isClearable
               />
@@ -272,6 +290,7 @@ export default class Sidebar extends React.Component {
         <ApplicationSettingsModal
           visible={activeModal === 'settings'}
           syncMode={syncMode}
+          showTabSearch={this.props.showTabSearch}
           onApply={this.handleApplicationSettings}
           onClose={() => this.setModal(null)}
         />

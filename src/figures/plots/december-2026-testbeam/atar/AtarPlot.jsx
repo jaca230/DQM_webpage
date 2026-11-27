@@ -3,6 +3,7 @@ import SettingTypes from '../../../../enums/SettingTypes';
 import { resolveGatewayUrl } from '../../../../config/runtimeConfig';
 
 export default class AtarPlot extends TestBeamPlot {
+  static group = 'ATAR';
   static viewName = '';
   static get settingSchema() {
     return {

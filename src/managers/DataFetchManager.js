@@ -16,6 +16,8 @@ export default class DataFetchManager {
     
     // Map of URL -> Promise for in-flight requests
     this.inflightRequests = new Map();
+    this.networkRequests = new Map();
+    this.asyncPending = new Set();
     
     // Single-source listeners: subscriberId -> { url, callback, updateFrequency, lastUpdate }
     this.singleSourceListeners = new Map();
@@ -180,6 +182,9 @@ export default class DataFetchManager {
     
     if (cacheEntry.subscribers.size === 0) {
       this._stopFetching(url);
+      this.networkRequests.get(url)?.controller.abort();
+      this.networkRequests.delete(url);
+      this.inflightRequests.delete(url);
       this.cache.delete(url);
     }
   }
@@ -346,11 +351,17 @@ export default class DataFetchManager {
    * @private
    */
   async _fetchDataForSubscriber(url, subscriberId) {
-    const { data, error } = await this._performFetch(url);
-    if (error) {
-      this._handleFetchErrorForSubscriber(url, new Error(error), subscriberId);
-    } else {
-      this._handleFetchSuccessForSubscriber(url, data, subscriberId);
+    const key = `${subscriberId}:${url}`;
+    if (this.asyncPending.has(key)) return;
+    this.asyncPending.add(key);
+    const cache = this.cache.get(url);
+    try {
+      const { data, error } = await this._performFetch(url);
+      if (this.cache.get(url) !== cache) return;
+      if (error) this._handleFetchErrorForSubscriber(url, new Error(error), subscriberId);
+      else this._handleFetchSuccessForSubscriber(url, data, subscriberId);
+    } finally {
+      this.asyncPending.delete(key);
     }
   }
 
@@ -361,8 +372,10 @@ export default class DataFetchManager {
   async _fetchData(url) {
     if (this.inflightRequests.has(url)) return this.inflightRequests.get(url);
 
+    const cache = this.cache.get(url);
     const fetchPromise = (async () => {
       const { data, error } = await this._performFetch(url);
+      if (this.cache.get(url) !== cache) return;
       if (error) {
         this._handleFetchError(url, new Error(error));
       } else {
@@ -371,7 +384,7 @@ export default class DataFetchManager {
     })();
 
     this.inflightRequests.set(url, fetchPromise);
-    fetchPromise.finally(() => this.inflightRequests.delete(url));
+    fetchPromise.finally(() => { if (this.inflightRequests.get(url) === fetchPromise) this.inflightRequests.delete(url); });
     return fetchPromise;
   }
 
@@ -379,17 +392,26 @@ export default class DataFetchManager {
    * Perform HTTP request
    * @private
    */
-  async _performFetch(url) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        return { data: null, error: `HTTP ${response.status}: ${response.statusText}` };
+  _performFetch(url) {
+    const existing = this.networkRequests.get(url);
+    if (existing) return existing.promise;
+    const controller = new AbortController();
+    const entry = { controller, promise: null };
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    this.networkRequests.set(url, entry);
+    entry.promise = (async () => {
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) return { data: null, error: `HTTP ${response.status}: ${response.statusText}` };
+        return { data: await response.json(), error: null };
+      } catch (err) {
+        return { data: null, error: err.message || 'Network error' };
+      } finally {
+        clearTimeout(timeout);
+        if (this.networkRequests.get(url) === entry) this.networkRequests.delete(url);
       }
-      const data = await response.json();
-      return { data, error: null };
-    } catch (err) {
-      return { data: null, error: err.message || 'Network error' };
-    }
+    })();
+    return entry.promise;
   }
 
   /**
@@ -634,6 +656,9 @@ export default class DataFetchManager {
       clearInterval(intervalId);
     }
     
+    for (const entry of this.networkRequests.values()) entry.controller.abort();
+    this.networkRequests.clear();
+    this.asyncPending.clear();
     this.cache.clear();
     this.intervals.clear();
     this.asyncIntervals.clear();

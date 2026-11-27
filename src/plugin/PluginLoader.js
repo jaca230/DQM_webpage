@@ -1,7 +1,22 @@
+import React from 'react';
+
 export default class PluginLoader {
   constructor({ registryManager, baseClasses }) {
     this.registryManager = registryManager;
     this.baseClasses = baseClasses;
+  }
+
+  // Keep the legacy figure alias while exposing each resource registry explicitly.
+  async _registerResources(register) {
+    const registries = Object.fromEntries(this.registryManager.list().map(name =>
+      [name, this.registryManager.get(name)]));
+    const before = Object.fromEntries(Object.entries(registries).map(([name, registry]) =>
+      [name, new Set(registry.getNames())]));
+    await register({ registry: registries.figures, registries,
+      baseClasses: this.baseClasses, React });
+    const newResources = Object.fromEntries(Object.entries(registries).map(([name, registry]) =>
+      [name, registry.getNames().filter(id => !before[name].has(id))]));
+    return { newNames: newResources.figures || [], newResources };
   }
 
   /**
@@ -48,6 +63,7 @@ export default class PluginLoader {
         success: true,
         error: null,
         newNames: result.newNames,
+        newResources: result.newResources,
         method: result.method,
       };
     } catch (err) {
@@ -89,25 +105,19 @@ export default class PluginLoader {
       throw new Error('Plugin bundle did not expose a global registration function "PluginRegister"');
     }
 
-    const figureRegistry = this.registryManager.get('figures');
-    const beforeNames = figureRegistry.getNames();
+    let resources;
+    try {
+      resources = await this._registerResources(window.PluginRegister);
+    } finally {
+      delete window.PluginRegister;
+    }
 
-    // Call the registration function with your registry and baseClasses
-    await window.PluginRegister({
-      registry: figureRegistry,
-      baseClasses: this.baseClasses,
-    });
-
-    const afterNames = figureRegistry.getNames();
-    const newNames = afterNames.filter(name => !beforeNames.includes(name));
-
-    console.log(`Figures Registered From Plugin ${pluginInfo.name}:`, newNames);
     console.debug(`Successfully loaded plugin ${pluginInfo.name} (${pluginInfo.id}) from ${pluginInfo.url} via eval`);
 
     // Clean up global pollution
     delete window.PluginRegister;
 
-    return { newNames, method: 'eval', pluginInfo };
+    return { ...resources, method: 'eval', pluginInfo };
   }
 
   async _loadViaModule(codeStr, pluginInfo) {
@@ -124,22 +134,11 @@ export default class PluginLoader {
         throw new Error('Plugin module must have a default export function');
       }
 
-      const figureRegistry = this.registryManager.get('figures');
-      const beforeNames = figureRegistry.getNames();
+      const resources = await this._registerResources(module.default);
 
-      // Call the registration function
-      await module.default({
-        registry: figureRegistry,
-        baseClasses: this.baseClasses,
-      });
-
-      const afterNames = figureRegistry.getNames();
-      const newNames = afterNames.filter(name => !beforeNames.includes(name));
-
-      console.log(`Figures Registered From Plugin ${pluginInfo.name}:`, newNames);
       console.debug(`Successfully loaded plugin ${pluginInfo.name} (${pluginInfo.id}) from ${pluginInfo.url} via ES module`);
 
-      return { newNames, method: 'ES', pluginInfo };
+      return { ...resources, method: 'ES', pluginInfo };
     } finally {
       // Clean up the blob URL
       URL.revokeObjectURL(moduleUrl);
@@ -147,83 +146,29 @@ export default class PluginLoader {
   }
 
   async _loadViaScript(codeStr, pluginInfo) {
-    return new Promise((resolve, reject) => {
-      // Create a unique callback name to avoid conflicts
-      const callbackName = `PluginRegister_${pluginInfo.id.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}`;
-      
-      // Wrap the plugin code to expose registration via callback
-      const wrappedCode = `
-        (function() {
-          ${codeStr}
-          
-          // Expose the registration function via our callback
-          if (typeof PluginRegister === 'function') {
-            window.${callbackName} = PluginRegister;
-          } else if (typeof window.PluginRegister === 'function') {
-            window.${callbackName} = window.PluginRegister;
-          } else {
-            throw new Error('Plugin did not expose a PluginRegister function');
-          }
-        })();
-      `;
-
-      // Create and inject script element
-      const script = document.createElement('script');
-      script.type = 'text/javascript';
-      script.textContent = wrappedCode;
-
-      script.onload = async () => {
-        try {
-          // Check if our callback was set
-          if (typeof window[callbackName] !== 'function') {
-            throw new Error('Plugin script did not expose registration function');
-          }
-
-          const figureRegistry = this.registryManager.get('figures');
-          const beforeNames = figureRegistry.getNames();
-
-          // Call the registration function
-          await window[callbackName]({
-            registry: figureRegistry,
-            baseClasses: this.baseClasses,
-          });
-
-          const afterNames = figureRegistry.getNames();
-          const newNames = afterNames.filter(name => !beforeNames.includes(name));
-
-          console.log(`Figures Registered From Plugin ${pluginInfo.name}:`, newNames);
-          console.debug(`Successfully loaded plugin ${pluginInfo.name} (${pluginInfo.id}) from ${pluginInfo.url} via script injection`);
-
-          // Clean up
-          delete window[callbackName];
-          delete window.PluginRegister; // Clean up if it was set globally
-          document.head.removeChild(script);
-
-          resolve({ newNames, method: 'script', pluginInfo });
-        } catch (error) {
-          // Clean up on error
-          delete window[callbackName];
-          delete window.PluginRegister;
-          if (script.parentNode) {
-            document.head.removeChild(script);
-          }
-          reject(error);
-        }
-      };
-
-      script.onerror = (error) => {
-        // Clean up on error
-        delete window[callbackName];
-        delete window.PluginRegister;
-        if (script.parentNode) {
-          document.head.removeChild(script);
-        }
-        reject(new Error(`Script injection failed for plugin ${pluginInfo.name}: ${error.message || 'Unknown error'}`));
-      };
-
-      // Append to head to execute
+    const callbackName = `PluginRegister_${pluginInfo.id.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}`;
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.textContent = `
+      (function() {
+        ${codeStr}
+        window[${JSON.stringify(callbackName)}] = typeof PluginRegister === 'function'
+          ? PluginRegister : window.PluginRegister;
+      })();
+    `;
+    try {
+      // Inline scripts execute during append; they do not emit a load event.
       document.head.appendChild(script);
-    });
+      if (typeof window[callbackName] !== 'function') {
+        throw new Error('Plugin script did not expose registration function');
+      }
+      const resources = await this._registerResources(window[callbackName]);
+      return { ...resources, method: 'script', pluginInfo };
+    } finally {
+      delete window[callbackName];
+      delete window.PluginRegister;
+      script.remove();
+    }
   }
 
   /**

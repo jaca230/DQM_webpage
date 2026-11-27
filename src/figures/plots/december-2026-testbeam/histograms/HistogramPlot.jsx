@@ -3,6 +3,7 @@ import SettingTypes from '../../../../enums/SettingTypes';
 import { resolveGatewayUrl } from '../../../../config/runtimeConfig';
 
 export default class HistogramPlot extends TestBeamPlot {
+  static group = 'Histograms';
   static displayName = 'Live Histogram';
   static name = 'HistogramPlot';
 

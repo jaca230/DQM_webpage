@@ -88,6 +88,7 @@ class PluginRegistrationModal extends React.Component {
           success: {
             method: result.method,
             figures: result.newNames || [],
+            tabs: result.newResources?.tabs || [],
           },
           error: '',
           loading: false,
@@ -191,7 +192,7 @@ class PluginRegistrationModal extends React.Component {
               disabled={!!success}
             >
               <option value="ES">ES Module</option>
-              <option value="script">Script Tag (BROKEN)</option>
+              <option value="script">Script Tag</option>
               <option value="eval">Eval</option>
             </select>
           </div>
@@ -221,6 +222,7 @@ class PluginRegistrationModal extends React.Component {
           {success && (
             <div style={successBoxStyle}>
               <div><strong>Plugin loaded using:</strong> {success.method}</div>
+              <div><strong>Tab types registered:</strong> {success.tabs.length ? success.tabs.join(', ') : 'None'}</div>
               <div><strong>Figures registered:</strong></div>
               {success.figures.length ? (
                 <ul style={{ margin: '6px 0 0 16px', padding: 0 }}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import CreatableSelect from 'react-select/creatable';
 
 class LayoutManagementModal extends React.Component {
   fileInputRef = React.createRef();
@@ -80,6 +81,7 @@ class LayoutManagementModal extends React.Component {
               <thead>
                 <tr>
                   <th style={tabThStyle}>Tab Name</th>
+                  <th style={tabThStyle}>Group</th>
                   <th style={tabThStyle}>Figures</th>
                 </tr>
               </thead>
@@ -97,6 +99,20 @@ class LayoutManagementModal extends React.Component {
                         <span style={activeBadgeStyle}>Active</span>
                       )}
                     </td>
+                    <td style={tabTdStyle}>
+                      <CreatableSelect aria-label={`Group for ${tab.name}`}
+                        value={{value:tab.group || 'Views',label:tab.group || 'Views'}}
+                        options={[...new Set(['Views', ...tabs.map(item => item.group || 'Views')])]
+                          .map(group => ({value:group,label:group}))}
+                        isClearable placeholder="Choose or create group…"
+                        formatCreateLabel={value => `Create group "${value.trim()}"`}
+                        menuPortalTarget={document.body} menuPosition="fixed"
+                        styles={{menuPortal:base => ({...base,zIndex:1100}),container:base => ({...base,minWidth:150})}}
+                        onChange={option => {
+                          const group = option?.value.trim() || 'Views';
+                          if (group !== (tab.group || 'Views')) this.props.onManage('setTabGroup',{tabId:tab.id,group});
+                        }} />
+                    </td>
                     <td style={{ ...tabTdStyle, textAlign: 'left' }}>
                       {tab.figures?.length || 0}
                     </td>
@@ -104,6 +120,7 @@ class LayoutManagementModal extends React.Component {
                 ))}
               </tbody>
             </table>
+
 
             <div style={tabSummaryStyle}>
               <strong>Total:</strong> {tabs.length} tab{tabs.length !== 1 ? 's' : ''}, {totalFigures} figure{totalFigures !== 1 ? 's' : ''}

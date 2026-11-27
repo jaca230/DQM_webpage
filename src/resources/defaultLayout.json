@@ -3,6 +3,7 @@
     {
       "id": "tab-detector-overview",
       "name": "Detector Overview",
+      "group": "Overview",
       "defaultZoom": 1,
       "figures": [
         {
@@ -119,6 +120,7 @@
     {
       "id": "tab-pulse-integrals",
       "name": "Pulse Integrals: Global",
+      "group": "Pulse integrals",
       "defaultZoom": 1,
       "figures": [
         {
@@ -204,6 +206,7 @@
     {
       "id": "tab-pulse-integral-channels",
       "name": "Pulse Integrals: Channels",
+      "group": "Pulse integrals",
       "defaultZoom": 1,
       "figures": [
         {
@@ -300,6 +303,7 @@
     {
       "id": "tab-atar-channels",
       "name": "ATAR Channels",
+      "group": "ATAR",
       "defaultZoom": 1,
       "figures": [
         { "type": "AtarOccupancyPlot", "id": "atar-occupancy", "title": "ATAR Occupancy by Strip and Layer", "settings": { "updateFrequency": 1 } },
@@ -317,6 +321,7 @@
     {
       "id": "tab-atar-event",
       "name": "ATAR Event",
+      "group": "ATAR",
       "defaultZoom": 1,
       "figures": [
         { "type": "AtarWaveformsPlot", "id": "atar-waveforms", "title": "ATAR Waveforms", "settings": { "updateFrequency": 1 } },
@@ -332,6 +337,7 @@
     {
       "id": "tab-atar-trends",
       "name": "ATAR Trends",
+      "group": "ATAR",
       "defaultZoom": 1,
       "figures": [
         { "type": "AtarPersistencePlot", "id": "atar-persistence", "title": "Persistence Waveform", "settings": { "updateFrequency": 2 } },
@@ -343,6 +349,14 @@
         { "id": "atar-charge-amplitude", "x": 610, "y": 20, "width": 570, "height": 380, "zIndex": 2 },
         { "id": "atar-amplitude-channel", "x": 20, "y": 420, "width": 1160, "height": 400, "zIndex": 1 }
       ]
+    },
+    {
+      "id": "channels-sampic", "name": "SAMPIC channels", "group": "Channels",
+      "kind": "channels", "detector": "sampic", "figures": [], "layout": []
+    },
+    {
+      "id": "channels-hdsoc", "name": "HDSOC channels", "group": "Channels",
+      "kind": "channels", "detector": "hdsoc", "figures": [], "layout": []
     }
   ],
   "activeTabId": "tab-detector-overview"

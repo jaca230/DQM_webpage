@@ -7,7 +7,7 @@ class PluginManagementModal extends React.Component {
     const plugin = this.props.plugins.find(p => p.id === pluginId);
     const pluginName = plugin ? plugin.name : 'Unknown Plugin';
     
-    if (window.confirm(`Remove plugin "${pluginName}"?\n\nThis will remove it from the dashboard but figures from this plugin will remain until you refresh the page.`)) {
+    if (window.confirm(`Remove plugin "${pluginName}"?\n\nThis will remove it from the dashboard but figures and tab types from this plugin will remain until you refresh the page.`)) {
       this.props.onManage('remove', { pluginId });
     }
   };
@@ -37,7 +37,7 @@ class PluginManagementModal extends React.Component {
   };
 
   onClearClick = () => {
-    if (window.confirm('Clear all plugins?\n\nThis will remove all plugins from the dashboard but figures from these plugins will remain until you refresh the page.')) {
+    if (window.confirm('Clear all plugins?\n\nThis will remove all plugins from the dashboard but figures and tab types from these plugins will remain until you refresh the page.')) {
       this.props.onManage('clear');
     }
   };

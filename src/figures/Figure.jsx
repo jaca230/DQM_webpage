@@ -5,6 +5,7 @@ import SingleSourceStrategy from './strategies/SingleSourceStrategy';
 import MultiSourceStrategy from './strategies/MultiSourceStrategy';
 
 export default class Figure extends BaseFigure {
+  static group = 'General';
   static displayName = 'Figure';
   static name = 'Figure';
 

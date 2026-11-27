@@ -16,12 +16,14 @@ export default class ApplicationSettingsModal extends React.Component {
   stateFromProps(props) {
     return {
       fetchMode: props.syncMode ? 'sync' : 'async',
+      showTabSearch: props.showTabSearch !== false,
     };
   }
 
   handleApply = () => {
     this.props.onApply?.({
       syncMode: this.state.fetchMode === 'sync',
+      showTabSearch: this.state.showTabSearch,
     });
   };
 
@@ -38,6 +40,11 @@ export default class ApplicationSettingsModal extends React.Component {
     return (
       <Modal visible={visible} title="Settings" className="settings-modal" onClose={onClose} footer={footer}>
         <div className="settings-section settings-section-compact">
+          <label className="radio-card">
+            <input type="checkbox" checked={this.state.showTabSearch}
+              onChange={event => this.setState({ showTabSearch: event.target.checked })} />
+            <span>Show tab search in Controls</span>
+          </label>
           <h3>Data fetching</h3>
           <label className="radio-card">
             <input

@@ -239,3 +239,98 @@ See the [Wiki](https://github.com/jaca230/DQM_webpage/wiki)
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+## Channel browsers and many dashboard views
+
+Use **+** to add **SAMPIC channels** or **HDSoC channels** (also included
+in a fresh default layout). SAMPIC selects crate 0–1 and FEB 0–3, covering 512
+channels; HDSoC selects board 0–1, covering 64 channels. Each view pages through
+16 channels and switches between existing waveform and per-channel integral
+products. Missing channels show placeholders; retained traces show their age.
+The lightweight SVG plots provide an overview; existing waveform figures remain
+available for detailed Plotly inspection. SAMPIC channel numbers are FEB-global
+0–63; chip identifiers are channel/16.
+
+Only the active browser mounts. Waveforms are fetched once per selected chip
+(SAMPIC) or board (HDSoC); only the selected 16 cards render. Integral requests
+are limited to the current page, with four workers and request pacing beneath
+the default gateway client rate limit. Polling waits for completion, pauses
+when the document is hidden and aborts on navigation. Shared dashboard fetches
+also deduplicate pending sync/async requests and abort when unsubscribed.
+
+The tab row scrolls rather than squeezing labels. The searchable, grouped
+**Select a tab** control in Controls provides access to large layouts, preserving
+rename, drag/reorder, import/export and saved-layout behavior. Channel tab types
+work with older saved layouts without resetting them.
+
+### Tab types and navigation
+
+Use **+** to choose a registered tab type. The searchable **Select a tab** control
+in Controls navigates existing tabs; Settings → Show tab search in Controls hides
+it. This preference defaults on and is saved in browser storage.
+
+Register specialized views through the plugin resource
+`registries.tabs.register({ id, label, Component, defaults })`. Built-in types
+are defined in `src/tabs/tabTypes.js`. `id` is the stable type
+stored in exported/saved layouts; `defaults` contains serializable initial tab
+properties. Components receive `tab` and the Dashboard context (including
+`dataManager` and figure callbacks). Only the active view mounts, so components
+must clean up subscriptions/requests on unmount. Ordinary figure tabs are also
+registered. Existing `kind: "channels"` layouts remain compatible; unavailable
+registered types show an explicit message without altering saved contents.
+
+Plugins can now add tab types through the same **Add plugin** workflow as figures.
+All loading methods receive `{ registry, registries, baseClasses, React }`:
+`registry` remains the legacy figure registry; `registries.figures` and
+`registries.tabs` expose the resource registries. Use the supplied React instance
+rather than bundling another copy. For an ES-module plugin:
+
+```javascript
+export default function register({ registries, React }) {
+  registries.tabs.register({
+    id: 'my-plugin-status', // Stable, unique ID stored in layouts
+    label: 'Detector status',
+    defaults: { group: 'Diagnostics' },
+    Component: function StatusTab({ tab, dataManager }) {
+      return React.createElement('div', null, tab.name);
+    },
+  });
+}
+```
+
+Eval/script bundles expose the same function as `window.PluginRegister`.
+The plus menu reflects newly loaded types immediately; with one registered type,
+**+** adds that type directly. As with figures, removing a plugin registration
+leaves its loaded resources available until refresh. Saved tabs whose plugin is
+unavailable retain their contents and display an unavailable-type message.
+
+### Shared display controls for specialized tabs
+
+Channel tabs have one toolbar for all visible plots: update interval (default
+1 second) and pause/resume. Enter the interval in milliseconds and press Enter
+or leave the field to apply it. All received waveform samples are displayed, without
+a frontend sample cap. Preferences
+are stored per tab in saved/exported layouts. Pausing preserves the last displayed
+data and cancels current requests. Polling waits the selected interval after the
+previous batch completes; gateway pacing and hidden-page behavior still apply.
+These are display settings and do not change acquisition or publisher rates.
+
+Plugin tab descriptors can enable the same toolbar with `displayControls: true`.
+Their components receive `displaySettings` (`updateIntervalMs`, `paused`) and `onDisplaySettingsChange(updates)`. Plugins must honor these
+settings in their fetching/rendering logic and cancel work on pause or unmount;
+the toolbar cannot control a plugin's internal timers automatically. Tabs that
+omit this option keep their own controls.
+
+### Figure and tab groups
+
+Figure classes can declare `static group = 'My detector'`; the figure selector
+groups registered classes using that metadata (inherited by subclasses).
+Existing figure registration calls, including plugins, stay the same:
+`registry.register('MyFigure', MyFigure)`. Classes without a group appear under
+General. Built-in waveform, histogram, pulse-integral, ATAR and MuSiP figures
+provide groups in code.
+
+Use **Controls → Manage layout → Group** to assign a tab to an existing group or
+type a new group name and choose Create group. Selecting or creating a group
+saves immediately; clearing it restores Views. Changes update tab search immediately and persist in saved/exported
+layouts. Plugin tab types can still declare `defaults: { group: 'My detector' }`.

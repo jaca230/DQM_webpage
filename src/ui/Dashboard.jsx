@@ -1,6 +1,6 @@
 import React from 'react';
 import Sidebar from './Sidebar';
-import FigureGrid from './FigureGrid';
+import { TabContent } from '../tabs/tabTypes';
 import TabsBar from './TabsBar';
 import LoadingScreen from './LoadingScreen';
 import TabManager from '../managers/TabManager';
@@ -48,6 +48,7 @@ export default class Dashboard extends React.Component {
 
       //Sync state
       syncMode: true,
+      showTabSearch: this.storageManager.load('dashboard-show-tab-search', true) !== false,
     };
 
     // Bind event handlers
@@ -229,8 +230,22 @@ handleLoadingTimeout = () => {
   }
 
   // Tab event handlers
-  handleAddTab = () => {
-    this.tabManager.addTab();
+  handleAddTab = (type = 'figures') => {
+    const definition = this.registryManager.get('tabs').getAll().find(entry => entry.id === type);
+    if (definition) this.tabManager.addTab({ ...definition.defaults, type, name: definition.label });
+  };
+
+  handleTabDisplaySettingsChange = (tabId, displaySettings) => {
+    this.tabManager.updateTab(tabId, { displaySettings });
+  };
+
+  handleTabGroupChange = (tabId, group) => {
+    this.tabManager.updateTab(tabId, { group: group.trim() || 'Views' });
+  };
+
+  handleTabSearchChange = (showTabSearch) => {
+    this.storageManager.save('dashboard-show-tab-search', showTabSearch);
+    this.setState({ showTabSearch });
   };
 
   handleDeleteTab = (tabId) => {
@@ -513,7 +528,7 @@ handleLoadingTimeout = () => {
 
   // Update the render method to pass additional props to Sidebar:
   render() {
-    const { loadingPlugins, loadingRemainingMs, tabs, activeTabId, sidebarCollapsed, plugins, syncMode, isMobileView, mobileSidebarOpen } = this.state;
+    const { loadingPlugins, loadingRemainingMs, tabs, activeTabId, sidebarCollapsed, plugins, syncMode, showTabSearch, isMobileView, mobileSidebarOpen } = this.state;
 
     // Only show full-page loading screen on initial load
     if (loadingPlugins) {
@@ -547,10 +562,14 @@ handleLoadingTimeout = () => {
         onAddPlugin={this.handleAddPlugin}
         onRemovePlugin={this.handleRemovePlugin}
         onLoadPlugin={this.handleLoadPlugin}
+        onTabGroupChange={this.handleTabGroupChange}
         onExportTab={this.handleExportTab}
         onImportTab={this.handleImportTab}
         plugins={plugins}
         tabs={tabs}
+        showTabSearch={showTabSearch}
+        onTabSearchChange={this.handleTabSearchChange}
+        onSelectTab={this.handleSelectTab}
         activeTabId={activeTabId}
         onCollapse={this.handleSidebarCollapse}
         syncMode={syncMode}
@@ -573,6 +592,7 @@ handleLoadingTimeout = () => {
           onDeleteTab={this.handleDeleteTab}
           onRenameTab={this.handleRenameTab}
           onReorderTabs={this.handleReorderTabs}
+          tabTypes={this.registryManager.get('tabs').getAll()}
         />
         <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
           {isMobileView ? (
@@ -628,7 +648,7 @@ handleLoadingTimeout = () => {
           ) : (
             sidebarElement
           )}
-          <FigureGrid
+          <TabContent onTabDisplaySettingsChange={this.handleTabDisplaySettingsChange} registry={this.registryManager.get('tabs')} tab={activeTab}
             figures={activeTab?.figures || []}
             layout={activeTab?.layout || []}
             onLayoutChange={this.handleLayoutChange}

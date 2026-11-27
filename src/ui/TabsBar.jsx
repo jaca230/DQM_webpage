@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Plus, X } from 'lucide-react';
+import Select from 'react-select';
 
 export default function TabsBar({
   tabs,
@@ -9,7 +10,9 @@ export default function TabsBar({
   onDeleteTab,
   onRenameTab,
   onReorderTabs,
+  tabTypes = [],
 }) {
+  const [adding, setAdding] = useState(false);
   const [editTabId, setEditTabId] = useState(null);
   const [editName, setEditName] = useState('');
   const [dragState, setDragState] = useState(null);
@@ -23,6 +26,10 @@ export default function TabsBar({
       if (tab) setEditName(tab.name);
     }
   }, [editTabId, tabs]);
+
+  useEffect(() => {
+    tabRefs.current[activeTabId]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [activeTabId]);
 
   const handleNameChange = (e) => setEditName(e.target.value);
 
@@ -151,8 +158,9 @@ export default function TabsBar({
   return (
     <div
       ref={containerRef}
-      style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap', marginBottom: '0.5rem' }}
     >
+      <div role="tablist" aria-label="Dashboard views" style={{ display: 'flex', overflowX: 'auto', minWidth: 0, flex: '1 1 300px' }}>
       {tabs.map((tab, index) => {
         const isDragging = dragState?.tabId === tab.id;
         const originalIndex = dragState ? tabs.findIndex(t => t.id === dragState.tabId) : -1;
@@ -176,6 +184,10 @@ export default function TabsBar({
         return (
           <div
             key={tab.id}
+            role="tab"
+            aria-selected={tab.id === activeTabId}
+            tabIndex={tab.id === activeTabId ? 0 : -1}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectTab(tab.id); } }}
             ref={(el) => {
               if (el) {
                 tabRefs.current[tab.id] = el;
@@ -193,6 +205,7 @@ export default function TabsBar({
               display: 'flex',
               alignItems: 'center',
               minWidth: '80px',
+              flexShrink: 0,
               opacity: isDragging ? 0.7 : 1,
               position: isDragging ? 'relative' : 'static',
               zIndex: isDragging ? 1000 : 1,
@@ -238,33 +251,23 @@ export default function TabsBar({
                 e.stopPropagation();
                 if (window.confirm(`Delete tab "${tab.name}"?`)) onDeleteTab(tab.id);
               }}
-              style={{
-                marginLeft: '0.3rem',
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: 'red',
-                cursor: 'pointer',
-                padding: '4px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '50%',
-                transition: 'background-color 0.2s',
-              }}
-              onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255, 0, 0, 0.1)'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+              className="icon-button tab-close-button"
+              type="button"
               aria-label={`Delete tab ${tab.name}`}
               title={`Delete tab ${tab.name}`}
             >
-              <X size={18} strokeWidth={3} />
+              <X size={14} strokeWidth={2} />
             </button>
           </div>
         );
       })}
 
-      <div style={{ display: 'flex', alignItems: 'center' }}>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
         <button
-          onClick={onAddTab}
+          onClick={() => tabTypes.length > 1 ? setAdding(value => !value) : tabTypes.length === 1 ? onAddTab(tabTypes[0].id) : onAddTab()}
+          aria-expanded={adding}
+          aria-haspopup="dialog"
           style={{
             padding: '0.3rem 0.6rem',
             borderRadius: '4px',
@@ -285,6 +288,13 @@ export default function TabsBar({
         >
           <Plus size={16} strokeWidth={2} />
         </button>
+        {adding && <div role="dialog" aria-label="Add tab" onKeyDown={event => { if (event.key === 'Escape') setAdding(false); }}
+          style={{ position: 'absolute', right: 0, top: '100%', width: 250, zIndex: 100, background: 'white', padding: 12, borderRadius: 6, boxShadow: '0 4px 12px #0003' }}>
+          <Select autoFocus menuIsOpen aria-label="Tab type" placeholder="Select tab type…"
+            options={tabTypes.map(type => ({ value: type.id, label: type.label }))}
+            onChange={option => { if (option) { onAddTab(option.value); setAdding(false); } }} />
+          <button className="button button-secondary" onClick={() => setAdding(false)}>Cancel</button>
+        </div>}
       </div>
     </div>
   );

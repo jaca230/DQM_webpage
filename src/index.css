@@ -473,3 +473,27 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+.tab-display-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  background: white;
+}
+.tab-display-controls label { display: flex; align-items: center; gap: 6px; }
+.tab-display-controls input { width: 110px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; }
+.tab-display-controls small { color: #64748b; }
+
+.icon-button.tab-close-button {
+  min-width: 20px;
+  min-height: 20px;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  margin-left: 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}

@@ -18,6 +18,7 @@ const normalizeTab = (tab = {}) => {
 
   return {
     ...tab,
+    group: typeof tab.group === 'string' && tab.group.trim() ? tab.group.trim() : 'Views',
     defaultZoom: normalizedDefaultZoom,
     zoom: normalizedZoom,
   };

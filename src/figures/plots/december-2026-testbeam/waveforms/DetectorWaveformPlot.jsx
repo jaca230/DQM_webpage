@@ -4,6 +4,7 @@ import WaveformDataAdapter from './WaveformDataAdapter';
 import { resolveGatewayUrl } from '../../../../config/runtimeConfig';
 
 export default class DetectorWaveformPlot extends TestBeamPlot {
+  static group = 'Waveforms';
   static detectorName = 'detector';
   static lineColor = '#2563eb';
 

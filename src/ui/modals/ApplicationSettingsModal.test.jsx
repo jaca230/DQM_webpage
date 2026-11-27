@@ -17,6 +17,16 @@ describe('ApplicationSettingsModal', () => {
     fireEvent.click(screen.getByLabelText(/Independent/));
     fireEvent.click(screen.getByText('Apply'));
 
-    expect(onApply).toHaveBeenCalledWith({ syncMode: false });
+    expect(onApply).toHaveBeenCalledWith({ syncMode: false, showTabSearch: true });
   });
+});
+
+test('tab search defaults on and can be hidden', () => {
+  const onApply = jest.fn();
+  render(<ApplicationSettingsModal visible syncMode onApply={onApply} />);
+  const toggle = screen.getByLabelText('Show tab search in Controls');
+  expect(toggle.checked).toBe(true);
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByText('Apply'));
+  expect(onApply).toHaveBeenCalledWith({syncMode:true,showTabSearch:false});
 });

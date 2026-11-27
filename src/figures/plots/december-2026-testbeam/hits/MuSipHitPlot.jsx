@@ -3,6 +3,7 @@ import SettingTypes from '../../../../enums/SettingTypes';
 import { resolveGatewayUrl } from '../../../../config/runtimeConfig';
 
 export default class MuSipHitPlot extends TestBeamPlot {
+  static group = 'MuSiP';
   static displayName = 'MuSiP Hit Energy';
   static name = 'MuSipHitPlot';
 

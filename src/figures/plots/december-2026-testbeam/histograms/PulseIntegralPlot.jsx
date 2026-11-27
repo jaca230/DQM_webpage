@@ -2,6 +2,7 @@ import HistogramPlot from './HistogramPlot';
 import SettingTypes from '../../../../enums/SettingTypes';
 
 export default class PulseIntegralPlot extends HistogramPlot {
+  static group = 'Pulse integrals';
   static detectorName = 'detector';
 
   static get settingSchema() {
