@@ -334,3 +334,29 @@ Use **Controls → Manage layout → Group** to assign a tab to an existing grou
 type a new group name and choose Create group. Selecting or creating a group
 saves immediately; clearing it restores Views. Changes update tab search immediately and persist in saved/exported
 layouts. Plugin tab types can still declare `defaults: { group: 'My detector' }`.
+
+## Pipeline controls custom tab
+
+Add **Pipeline controls** using the tab bar's **+** menu. This is a registered
+`pipeline-control` tab type using the existing tab/layout framework. Its requests
+use the configured gateway URL under `/api/v1/control/`; the browser never talks
+directly to the publisher. Each mutation opens a confirmation dialog describing
+the affected plots, irreversible count/history loss, and effects on other clients.
+A fresh password is required for each apply. It is held only in the dialog and
+request headers, never local storage or exported layouts. The default password
+is `pioneer`; operators can override it with `PIONEER_DQM_CONTROL_PASSWORD` on
+both services. Cancelling a dialog sends no write request.
+
+Publication cadence and automatic run reset are session settings. The plot list
+comes from Gaudi registration and can be searched/refreshed. Supported source
+settings are edited separately from display controls: changing bins/ranges or
+history windows clears only the affected plot. Queued commands remain pending
+until their individual publisher receipt reports success or failure. Read-only
+status and plot-list requests need no password.
+
+Grouped plot controls use one searchable detector/path tree for resets and
+settings. Compatible selections share an editor; only edited fields are sent.
+Mixed plot types can reset together but cannot share settings. Pulse-integral
+bounds offer fixed limits or a fresh sample-based calibration with independent
+lower/upper sigma widths (for example minus 2 sigma/plus 1 sigma). Other plots
+retain their data. Batch controls support 4096 targets with a 1 MiB payload.

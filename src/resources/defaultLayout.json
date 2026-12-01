@@ -306,10 +306,10 @@
       "group": "ATAR",
       "defaultZoom": 1,
       "figures": [
-        { "type": "AtarOccupancyPlot", "id": "atar-occupancy", "title": "ATAR Occupancy by Strip and Layer", "settings": { "updateFrequency": 1 } },
-        { "type": "AtarHitsPerEventPlot", "id": "atar-hits-per-event", "title": "Hits per Event", "settings": { "updateFrequency": 1 } },
-        { "type": "AtarBaselinePlot", "id": "atar-baseline", "title": "Baseline by Strip and Layer", "settings": { "updateFrequency": 2 } },
-        { "type": "AtarNoisePlot", "id": "atar-noise", "title": "Noise RMS by Strip and Layer", "settings": { "updateFrequency": 2 } }
+        { "type": "AtarOccupancyPlot", "id": "atar-occupancy", "title": "SAMPIC ATAR Occupancy by Strip and Layer", "settings": { "updateFrequency": 1 } },
+        { "type": "AtarHitsPerEventPlot", "id": "atar-hits-per-event", "title": "SAMPIC Hits per Event", "settings": { "updateFrequency": 1 } },
+        { "type": "AtarBaselinePlot", "id": "atar-baseline", "title": "SAMPIC Baseline by Strip and Layer", "settings": { "updateFrequency": 2 } },
+        { "type": "AtarNoisePlot", "id": "atar-noise", "title": "SAMPIC Noise RMS by Strip and Layer", "settings": { "updateFrequency": 2 } }
       ],
       "layout": [
         { "id": "atar-occupancy", "x": 20, "y": 20, "width": 570, "height": 350, "zIndex": 4 },
@@ -324,9 +324,9 @@
       "group": "ATAR",
       "defaultZoom": 1,
       "figures": [
-        { "type": "AtarWaveformsPlot", "id": "atar-waveforms", "title": "ATAR Waveforms", "settings": { "updateFrequency": 1 } },
-        { "type": "AtarHitPositionsPlot", "id": "atar-hit-positions", "title": "ATAR Hit Positions", "settings": { "updateFrequency": 1 } },
-        { "type": "AtarChargeDepthPlot", "id": "atar-charge-depth", "title": "ATAR Charge Deposit Depth", "settings": { "updateFrequency": 1 } }
+        { "type": "AtarWaveformsPlot", "id": "atar-waveforms", "title": "SAMPIC ATAR Waveforms", "settings": { "updateFrequency": 1 } },
+        { "type": "AtarHitPositionsPlot", "id": "atar-hit-positions", "title": "SAMPIC ATAR Hit Positions", "settings": { "updateFrequency": 1 } },
+        { "type": "AtarChargeDepthPlot", "id": "atar-charge-depth", "title": "SAMPIC ATAR Charge Deposit Depth", "settings": { "updateFrequency": 1 } }
       ],
       "layout": [
         { "id": "atar-waveforms", "x": 20, "y": 20, "width": 1160, "height": 400, "zIndex": 3 },
@@ -340,9 +340,9 @@
       "group": "ATAR",
       "defaultZoom": 1,
       "figures": [
-        { "type": "AtarPersistencePlot", "id": "atar-persistence", "title": "Persistence Waveform", "settings": { "updateFrequency": 2 } },
-        { "type": "AtarChargeVsAmplitudePlot", "id": "atar-charge-amplitude", "title": "Charge against Amplitude", "settings": { "updateFrequency": 2 } },
-        { "type": "AtarAmplitudeByChannelPlot", "id": "atar-amplitude-channel", "title": "Amplitude by Channel", "settings": { "updateFrequency": 2 } }
+        { "type": "AtarPersistencePlot", "id": "atar-persistence", "title": "SAMPIC Persistence Waveform", "settings": { "updateFrequency": 2 } },
+        { "type": "AtarChargeVsAmplitudePlot", "id": "atar-charge-amplitude", "title": "SAMPIC Charge against Amplitude", "settings": { "updateFrequency": 2 } },
+        { "type": "AtarAmplitudeByChannelPlot", "id": "atar-amplitude-channel", "title": "SAMPIC Amplitude by Channel", "settings": { "updateFrequency": 2 } }
       ],
       "layout": [
         { "id": "atar-persistence", "x": 20, "y": 20, "width": 570, "height": 380, "zIndex": 3 },
@@ -357,6 +357,10 @@
     {
       "id": "channels-hdsoc", "name": "HDSOC channels", "group": "Channels",
       "kind": "channels", "detector": "hdsoc", "figures": [], "layout": []
+    },
+    {
+      "id": "tab-pipeline-control", "name": "Pipeline controls", "group": "Operations",
+      "type": "pipeline-control", "figures": [], "layout": []
     }
   ],
   "activeTabId": "tab-detector-overview"

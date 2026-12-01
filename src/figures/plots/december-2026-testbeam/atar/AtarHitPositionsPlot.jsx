@@ -1,7 +1,7 @@
 import AtarPlot from './AtarPlot';
 
 export default class AtarHitPositionsPlot extends AtarPlot {
-  static displayName = 'ATAR Hit Positions';
+  static displayName = 'SAMPIC ATAR Hit Positions';
   static name = 'AtarHitPositionsPlot';
   static viewName = 'hit-positions';
 

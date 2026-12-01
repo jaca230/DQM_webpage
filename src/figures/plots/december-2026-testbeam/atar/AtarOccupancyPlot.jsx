@@ -1,6 +1,6 @@
 import AtarPlot from './AtarPlot';
 export default class AtarOccupancyPlot extends AtarPlot {
-  static displayName = 'ATAR Occupancy'; static name = 'AtarOccupancyPlot'; static viewName = 'occupancy';
+  static displayName = 'SAMPIC ATAR Occupancy'; static name = 'AtarOccupancyPlot'; static viewName = 'occupancy';
   makePlot(p) {
     const g = p?.geometry; const counts = p?.data?.counts;
     if (!g || !Array.isArray(counts)) return this.noData();

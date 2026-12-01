@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import TabDisplayControls, { normalizeDisplaySettings } from './TabDisplayControls';
 import FigureGrid from '../ui/FigureGrid';
 import ChannelBrowser from '../ui/ChannelBrowser';
+import PipelineControlTab from './PipelineControlTab';
 
 // Register additional views here without adding detector/type branches to Dashboard.
 // Components receive { tab, ...dashboardContext }; defaults must be JSON serializable.
@@ -26,6 +27,7 @@ export class TabTypeRegistry {
 export function createTabTypes() { return new TabTypeRegistry()
   .register({ id: 'figures', label: 'Figures', Component: ({ tab, ...context }) =>
     <FigureGrid {...context} figures={tab?.figures || []} layout={tab?.layout || []} /> })
+  .register({ id: 'pipeline-control', label: 'Pipeline controls', Component: PipelineControlTab, defaults: { group: 'Operations' } })
   .register({ id: 'channels-sampic', label: 'SAMPIC channels', displayControls: true, defaults: { group: 'Channels' },
     Component: (props) => <ChannelBrowser {...props} detector="sampic" /> })
   .register({ id: 'channels-hdsoc', label: 'HDSoC channels', displayControls: true, defaults: { group: 'Channels' },
